@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Materials Booking — ConTech Store</title>
+  <meta name="description" content="Book construction materials by quantity — sample store." />
+  <style>
+    /* Minimal store styles, based on existing template */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:'Share Tech Mono',monospace;background:#0a0a0f;color:#e5e7eb}
+    nav{position:sticky;top:0;background:rgba(10,10,15,0.6);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;border-bottom:1px solid #22d3ee}
+    nav .logo{color:#00d9ff;font-weight:700}
+    .back-link{color:#fbbf24;text-decoration:none;font-weight:700;padding:.4rem .7rem;border:1px solid #fbbf24;border-radius:999px}
+    .back-link:hover{background:#fbbf24;color:#071026}
+    section{padding:80px 20px;max-width:1200px;margin:0 auto}
+    h1{color:#00d9ff;margin-bottom:.5rem}
+    p.lead{color:#cbd5e1;margin-bottom:1rem}
+
+    .store-grid{display:grid;grid-template-columns:1fr 360px;gap:1rem}
+    .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    @media(max-width:1000px){.products{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.store-grid{grid-template-columns:1fr}.products{grid-template-columns:1fr}}
+
+    .product-card{background:#111;border-radius:12px;padding:1rem;border:1px solid #222}
+    .product-card h3{color:#00d9ff;margin-bottom:.25rem;font-size:1.05rem}
+    .product-meta{color:#cbd5e1;font-size:.9rem;margin-bottom:.6rem}
+    .product-price{color:#22d3ee;font-weight:800;margin-bottom:.6rem}
+    .product-controls{display:flex;gap:.5rem;align-items:center;margin-bottom:.6rem}
+    .product-controls select{padding:.5rem;border-radius:8px;border:none;background:#16161a;color:#e5e7eb}
+    .product-controls input[type=number]{width:80px;padding:.5rem;border-radius:8px;border:none;background:#16161a;color:#e5e7eb}
+    .product-controls .qty-btn{padding:.4rem .6rem;border-radius:8px;border:none;background:#00d9ff;color:#071026;cursor:pointer}
+    .btn{padding:.6rem .9rem;border-radius:10px;border:none;background:#00d9ff;color:#071026;font-weight:700;cursor:pointer}
+
+    .cart{background:#0f1113;border-radius:12px;padding:1rem;border:1px solid #222;position:sticky;top:90px;height:fit-content}
+    .cart h3{color:#00d9ff;margin-bottom:.5rem}
+    .cart-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
+    .cart-item{display:flex;justify-content:space-between;gap:.5rem;background:#111;padding:.6rem;border-radius:8px}
+    .cart-total{font-weight:800;color:#22d3ee;margin-top:.5rem}
+    .checkout input,.checkout textarea{width:100%;padding:.7rem;border-radius:8px;border:none;background:#111;color:#e5e7eb;margin-bottom:.6rem}
+    .checkout button{width:100%;padding:.8rem;border-radius:12px;border:none;background:#00d9ff;color:#071026;font-weight:700}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">CONTECH STORE</div>
+    <a href="#" class="back-link" onclick="window.history.back(); return false;">Back</a>
+  </nav>
+
+  <section>
+    <h1>Materials Booking</h1>
+    <p class="lead">Select materials, measure quantity and add to cart — quick booking flow like a marketplace.</p>
+
+    <div class="store-grid">
+      <div>
+        <div class="products" id="products">
+          <!-- Product cards will be inserted here -->
+        </div>
+      </div>
+
+      <aside class="cart" id="cart">
+        <h3>Your Cart</h3>
+        <div class="cart-list" id="cartList"></div>
+        <div class="cart-total" id="cartTotal">Total: ₹0</div>
+        <div class="checkout" style="margin-top:1rem">
+          <input id="custName" placeholder="Your Name" />
+          <input id="custPhone" placeholder="Phone" />
+          <input id="custEmail" placeholder="Email" />
+          <textarea id="custNotes" placeholder="Additional notes (optional)"></textarea>
+          <button id="placeOrder">Place Booking</button>
+          <p id="orderStatus" style="margin-top:.5rem;color:#22d3ee;font-weight:700"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    // Sample products (id, name, unitOptions: {unit:price})
+    const products = [
+      {id:'p-cement',name:'Cement (OPC 50kg)',meta:'High-strength cement',units:{bag:350}},
+      {id:'p-sand',name:'River Sand',meta:'Washed sand',units:{m3:2500}},
+      {id:'p-bricks',name:'Clay Bricks',meta:'Standard 9x4x3 inch',units:{piece:12,pallet:2000}},
+      {id:'p-steel',name:'Rebar Steel',meta:'TMT steel',units:{kg:75}},
+      {id:'p-gravel',name:'Gravel',meta:'Crushed stone',units:{m3:1800}},
+      {id:'p-paint',name:'Exterior Paint',meta:'Weather resistant',units:{liter:220}}
+    ];
+
+    const productsContainer = document.getElementById('products');
+    const cartList = document.getElementById('cartList');
+    const cartTotal = document.getElementById('cartTotal');
+    const cart = [];
+
+    function formatMoney(n){ return '₹' + n.toLocaleString(); }
+
+    function renderProducts(){
+      products.forEach(p => {
+        const card = document.createElement('div'); card.className='product-card';
+        const title = document.createElement('h3'); title.textContent=p.name; card.appendChild(title);
+        const meta = document.createElement('div'); meta.className='product-meta'; meta.textContent=p.meta; card.appendChild(meta);
+        const priceDiv = document.createElement('div'); priceDiv.className='product-price';
+        // default unit = first key
+        const units = Object.keys(p.units);
+        const defaultUnit = units[0];
+        priceDiv.textContent = formatMoney(p.units[defaultUnit]) + ' / ' + defaultUnit;
+        card.appendChild(priceDiv);
+
+        const controls = document.createElement('div'); controls.className='product-controls';
+        const unitSelect = document.createElement('select');
+        units.forEach(u => { const o = document.createElement('option'); o.value=u; o.textContent = u; unitSelect.appendChild(o); });
+        controls.appendChild(unitSelect);
+
+        const qtyInput = document.createElement('input'); qtyInput.type='number'; qtyInput.min=1; qtyInput.value=1; controls.appendChild(qtyInput);
+        const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Add'; controls.appendChild(addBtn);
+
+        card.appendChild(controls);
+
+        // subtotal display
+        const sub = document.createElement('div'); sub.style.marginTop='.5rem'; sub.className='product-sub'; sub.textContent = formatMoney(p.units[defaultUnit]*1); card.appendChild(sub);
+
+        // update handlers
+        function updateSub(){
+          const unit = unitSelect.value; const qty = Number(qtyInput.value)||0; const unitPrice = p.units[unit]||0; sub.textContent = formatMoney(unitPrice*qty) + ' ('+unit + ')';
+          priceDiv.textContent = formatMoney(unitPrice) + ' / ' + unit;
+        }
+        unitSelect.addEventListener('change', updateSub);
+        qtyInput.addEventListener('input', updateSub);
+        addBtn.addEventListener('click', ()=>{
+          const unit = unitSelect.value; const qty = Number(qtyInput.value)||0; if(qty<=0){ alert('Enter quantity'); return; }
+          const unitPrice = p.units[unit]||0; const item = {id:p.id,name:p.name,unit,qty,unitPrice,subTotal:unitPrice*qty};
+          addToCart(item);
+        });
+
+        productsContainer.appendChild(card);
+      });
+    }
+
+    function addToCart(item){
+      // merge if same product+unit
+      const existing = cart.find(c=>c.id===item.id && c.unit===item.unit);
+      if(existing){ existing.qty += item.qty; existing.subTotal = existing.qty * existing.unitPrice; }
+      else cart.push(item);
+      renderCart();
+    }
+
+    function renderCart(){
+      cartList.innerHTML=''; let total=0;
+      cart.forEach((c,idx)=>{
+        const div = document.createElement('div'); div.className='cart-item';
+        const left = document.createElement('div'); left.innerHTML = '<strong>'+c.name+'</strong><div style="font-size:.85rem;color:#cbd5e1">'+c.qty+' × '+c.unit+'</div>';
+        const right = document.createElement('div'); right.innerHTML = '<div>'+formatMoney(c.subTotal)+'</div><div style="margin-top:.3rem"><button class="btn ghost" data-idx="'+idx+'">Remove</button></div>';
+        div.appendChild(left); div.appendChild(right);
+        cartList.appendChild(div);
+      total += c.subTotal; });
+      cartTotal.textContent = 'Total: ' + formatMoney(total);
+
+      // remove handlers
+      document.querySelectorAll('.btn.ghost').forEach(b=>b.addEventListener('click',e=>{
+        const idx = Number(e.currentTarget.dataset.idx); cart.splice(idx,1); renderCart();
+      }));
+    }
+
+    // place order
+    document.getElementById('placeOrder').addEventListener('click', ()=>{
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const email = document.getElementById('custEmail').value.trim();
+      const status = document.getElementById('orderStatus');
+      if(!name||!phone||!email){ status.style.color='#ff5555'; status.textContent='Please fill contact details.'; return; }
+      if(cart.length===0){ status.style.color='#ff5555'; status.textContent='Cart is empty.'; return; }
+      status.style.color='#22d3ee'; status.textContent='Submitting booking...';
+      setTimeout(()=>{ status.style.color='#22d3ee'; status.textContent='Booking placed! Our team will contact you.'; cart.length=0; renderCart(); },1200);
+    });
+
+    // init
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>

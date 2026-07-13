@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ConTech Construction Booking</title>
+  <meta name="description" content="Construction booking form based on selected project phases." />
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Share Tech Mono', monospace;
+      background: #0a0a0f;
+      color: #e5e7eb;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #00d9ff;
+      font-size: 3rem;
+      z-index: 9999;
+      user-select: none;
+    }
+    .glitch {
+      position: relative;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      animation: glitch 1.5s infinite;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      right: 0;
+      opacity: 0.8;
+    }
+    .glitch::before {
+      animation: glitchTop 1.5s infinite;
+      color: #9333ea;
+      z-index: -1;
+      top: -2px;
+      left: 2px;
+    }
+    .glitch::after {
+      animation: glitchBottom 1.5s infinite;
+      color: #00d9ff;
+      z-index: -1;
+      top: 2px;
+      left: -2px;
+    }
+    @keyframes glitch {
+      0% { text-shadow: 2px 0 #9333ea, -2px 0 #00d9ff; }
+      50% { text-shadow: -2px 0 #9333ea, 2px 0 #00d9ff; }
+      100% { text-shadow: 2px 0 #9333ea, -2px 0 #00d9ff; }
+    }
+    @keyframes glitchTop {
+      0% { clip-path: inset(0 0 45% 0); transform: translate(0 0); }
+      50% { clip-path: inset(0 0 45% 0); transform: translate(-3px -3px); }
+      100% { clip-path: inset(0 0 45% 0); transform: translate(0 0); }
+    }
+    @keyframes glitchBottom {
+      0% { clip-path: inset(55% 0 0 0); transform: translate(0 0); }
+      50% { clip-path: inset(55% 0 0 0); transform: translate(3px 3px); }
+      100% { clip-path: inset(55% 0 0 0); transform: translate(0 0); }
+    }
+
+    .loading-bar {
+      margin-top: 20px;
+      width: 60vw;
+      max-width: 400px;
+      height: 8px;
+      background: #222;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 0 10px #00d9ff;
+    }
+    .progress {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #00d9ff, #9333ea);
+      transition: width 0.1s linear;
+    }
+    .percentage {
+      margin-top: 10px;
+      font-size: 1.5rem;
+      color: #9333ea;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+    .name-typing {
+      margin-top: 20px;
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      color: #9333ea;
+      white-space: nowrap;
+      border-right: 3px solid #00d9ff;
+      animation: typing 3s steps(12) forwards, blink 0.7s step-end infinite;
+      overflow: hidden;
+      max-width: 0;
+    }
+    .name-typing.visible {
+      max-width: 14ch;
+    }
+
+    @keyframes typing {
+      to { max-width: 14ch; }
+    }
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,15,0.6);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      z-index: 1000;
+      border-bottom: 1px solid #22d3ee;
+      font-weight: 600;
+    }
+    nav .logo {
+      color: #00d9ff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    nav ul li {
+      position: relative;
+    }
+    nav ul li a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding-bottom: 3px;
+      transition: color 0.3s ease;
+    }
+    nav ul li a.active,
+    nav ul li a:hover {
+      color: #00d9ff;
+    }
+    nav ul li a.active::after,
+    nav ul li a:hover::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: #00d9ff;
+      border-radius: 2px;
+      animation: underline 0.4s forwards;
+    }
+    @keyframes underline {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 5px;
+    }
+    .hamburger div {
+      width: 25px;
+      height: 3px;
+      background: #00d9ff;
+      border-radius: 3px;
+      transition: transform 0.3s ease;
+    }
+    @media (max-width: 768px) {
+      nav ul {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        width: 220px;
+        background: rgba(10,10,15,0.95);
+        height: calc(100% - 70px);
+        flex-direction: column;
+        gap: 1rem;
+        padding: 2rem 1rem;
+        transition: right 0.3s ease;
+      }
+      nav ul.active {
+        right: 0;
+      }
+      .hamburger {
+        display: flex;
+      }
+    }
+
+    section {
+      padding: 100px 20px 60px;
+      min-height: 90vh;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background: url('https://www.transparenttextures.com/patterns/cubes.png') repeat;
+      background-size: 120px 120px;
+      opacity: 0.1;
+      z-index: 0;
+    }
+    #hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #22d3ee, #9333ea);
+      background-size: 300% 300%;
+      animation: gradientBG 12s ease infinite;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      user-select: none;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    #hero h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.15em;
+    }
+    #hero h2 {
+      font-weight: 400;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      color: #e0e0e0cc;
+    }
+    #hero p {
+      font-style: italic;
+      font-size: 1.15rem;
+      background: linear-gradient(45deg, #00d9ff, #9333ea);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 3s linear infinite;
+    }
+    @keyframes shine {
+      from { background-position: 0%; }
+      to { background-position: 100%; }
+    }
+    .cta {
+      margin-top: 2rem;
+      padding: 1rem 3rem;
+      font-size: 1.4rem;
+      border-radius: 30px;
+      border: none;
+      color: white;
+      background: #00d9ff;
+      box-shadow: 0 0 15px #00d9ff;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+    .cta:hover {
+      background: #9333ea;
+      box-shadow: 0 0 25px #9333ea;
+    }
+    .cta:focus {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    .cta::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      background: rgba(255,255,255,0.2);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.3s ease;
+      z-index: 0;
+    }
+    .cta:hover::after {
+      transform: translate(-50%, -50%) scale(2);
+      opacity: 0;
+    }
+
+    .floating {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: drop-shadow(0 0 15px #00d9ff);
+      animation: floatUpDown 4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .floating.one {
+      width: 120px; height: 120px;
+      background: #22d3ee;
+      top: 20%;
+      left: 15%;
+      animation-delay: 0s;
+    }
+    .floating.two {
+      width: 90px; height: 90px;
+      background: #9333ea;
+      top: 50%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+    @keyframes floatUpDown {
+      from { transform: translateY(0); }
+      to { transform: translateY(20px); }
+    }
+
+    #about {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3rem;
+      align-items: center;
+      color: white;
+    }
+    #about .about-text {
+      max-width: 600px;
+      font-size: 1.1rem;
+    }
+    #about .stats {
+      margin-top: 1rem;
+      display: flex;
+      gap: 4rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      justify-content: center;
+    }
+
+    #phases {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    #phases h2,
+    #booking h2,
+    #about h2,
+    #contact h2 {
+      margin-bottom: 1rem;
+      color: #00d9ff;
+    }
+    .phase-content {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      align-items: flex-start;
+    }
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .special-panel {
+      display: grid;
+      gap: 1rem;
+    }
+    .special-card {
+      background: #111;
+      border-radius: 16px;
+      border: 1px solid #222;
+      padding: 1.2rem;
+      box-shadow: 0 0 20px #00000055;
+      color: #e5e7eb;
+      text-align: left;
+    }
+    .special-card .skill-name {
+      color: #00d9ff;
+      margin-bottom: 0.75rem;
+    }
+    .special-card p {
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    .special-card button {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      border: none;
+      background: #00d9ff;
+      color: #0a0a0f;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .special-card button:hover {
+      background: #9333ea;
+      color: white;
+    }
+    .phase-card {
+      background: #16161a;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00d9ffaa;
+      padding: 1.2rem;
+      color: #e5e7eb;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+    .phase-card:hover,
+    .phase-card.selected {
+      transform: translateY(-3px);
+      border-color: #00d9ff;
+      box-shadow: 0 0 25px #9333ea;
+    }
+    .phase-card input {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 18px;
+      height: 18px;
+      accent-color: #00d9ff;
+      cursor: pointer;
+    }
+    .phase-card .skill-name {
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+      color: #00d9ff;
+    }
+    .phase-card small {
+      display: block;
+      margin-top: 0.75rem;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    #booking {
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .booking-grid input,
+    .booking-grid textarea,
+    .booking-grid select {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      border: none;
+      background: #111;
+      color: #e5e7eb;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+    }
+    .booking-grid textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .phase-details {
+      margin-top: 2rem;
+      display: grid;
+      gap: 1rem;
+      text-align: left;
+    }
+    .phase-detail {
+      background: #111;
+      padding: 1.2rem;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00d9ff33;
+      display: none;
+    }
+    .phase-detail h3 {
+      margin-bottom: 0.75rem;
+      color: #00d9ff;
+    }
+    .phase-detail label {
+      display: block;
+      margin-bottom: 0.65rem;
+      font-weight: 600;
+    }
+    .phase-detail input,
+    .phase-detail textarea,
+    .phase-detail select {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 10px;
+      border: none;
+      background: #16161a;
+      color: #e5e7eb;
+      font-family: 'Share Tech Mono', monospace;
+      margin-bottom: 1rem;
+    }
+    .phase-detail textarea {
+      min-height: 90px;
+    }
+    #booking button[type="submit"] {
+      margin-top: 1.5rem;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 30px;
+      background: #00d9ff;
+      color: #0a0a0f;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 15px #00d9ff;
+      transition: background 0.3s ease;
+    }
+    #booking button[type="submit"]:hover {
+      background: #9333ea;
+      color: white;
+    }
+    .status-message {
+      margin-top: 1rem;
+      min-height: 24px;
+      color: #22d3ee;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1200px) {
+      .phase-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .booking-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 768px) {
+      .phase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #contact {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      padding-bottom: 3rem;
+    }
+    #contact form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #contact input,
+    #contact textarea {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: none;
+      background: #111;
+      color: #e5e7eb;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      resize: vertical;
+    }
+    #contact button[type="submit"] {
+      background: #00d9ff;
+      color: #0a0a0f;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      padding: 1rem;
+      box-shadow: 0 0 15px #00d9ff;
+      transition: background 0.3s ease;
+    }
+    #contact button[type="submit"]:hover {
+      background: #9333ea;
+      box-shadow: 0 0 25px #9333ea;
+      color: white;
+    }
+
+    .social-links {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 1.8rem;
+      color: #00d9ff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .social-links a {
+      color: #00d9ff;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .social-links a:hover {
+      color: #9333ea;
+    }
+
+    body, button, input, textarea, a {
+      cursor: none;
+    }
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #00d9ffaa;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: background 0.2s ease, transform 0.1s ease;
+      z-index: 10000;
+    }
+    .cursor.trail {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #9333ea;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 5px #9333ea);
+      animation: trailFade 1s linear forwards;
+      opacity: 0.5;
+      z-index: 9999;
+    }
+    @keyframes trailFade {
+      from {opacity: 0.5;}
+      to {opacity: 0;}
+    }
+  </style>
+</head>
+<body>
+  
+
+  <nav role="navigation" aria-label="Primary Navigation">
+    <div class="logo" tabindex="0"> CONTECH </div>
+    <ul id="nav-links">
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#phases">Phases</a></li>
+      <li><a href="#booking">Booking</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#" onclick="window.history.back(); return false;">Back</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Toggle navigation menu" tabindex="0" role="button" aria-expanded="false" aria-controls="nav-links">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </nav>
+
+  <section id="hero" tabindex="0" aria-label="Introduction">
+    <h1 class="typewriter">Construction Booking</h1>
+    <h2>Book every construction phase with detailed requirements</h2>
+    <p>Select the phases you need, provide phase-specific details, and submit your booking request.</p>
+    <button class="cta" id="viewPhasesBtn" aria-label="Go to construction phases">Start Booking</button>
+    <div class="floating one" aria-hidden="true"></div>
+    <div class="floating two" aria-hidden="true"></div>
+  </section>
+
+  <section id="phases" tabindex="0" aria-label="Construction Phases Selection">
+    <h2>Construction Phases</h2>
+    <p>Choose the phases required for your project. The booking form below will display the inputs needed for each selected phase.</p>
+    <div class="phase-content">
+      <div class="phase-grid" aria-live="polite">
+        <label class="phase-card" for="phase-consultation" title="Discuss project goals, budget and timeline.">
+          <div class="skill-name">1. Consult</div>
+          <small>Discuss project goals, budget and timeline.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-consultation" value="Consultation">
+        </label>
+        <label class="phase-card" for="phase-soil-testing" title="Analyze soil to design a safe foundation.">
+          <div class="skill-name">2. Soil Test</div>
+          <small>Analyze soil to design a safe foundation.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-soil-testing" value="Soil Testing">
+        </label>
+        <label class="phase-card" for="phase-planning" title="Define structure, permits and planning details.">
+          <div class="skill-name">3. Planning</div>
+          <small>Define structure, permits and budget details.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-planning" value="Architectural Planning">
+        </label>
+        <label class="phase-card" for="phase-materials" title="Plan and secure construction materials.">
+          <div class="skill-name">4. Materials</div>
+          <small>Plan and secure construction materials.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-materials" value="Materials Acquisition">
+        </label>
+        <label class="phase-card" for="phase-site-prep" title="Prepare the site, access and utilities.">
+          <div class="skill-name">5. Site Prep</div>
+          <small>Prepare site, access and utilities.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-site-prep" value="Site Preparation">
+        </label>
+        <label class="phase-card" for="phase-civil" title="Design and build the structural frame.">
+          <div class="skill-name">6. Civil</div>
+          <small>Design and build structural elements.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-civil" value="Civil Engineering">
+        </label>
+        <label class="phase-card" for="phase-electrical" title="Plan electrical systems and wiring.">
+          <div class="skill-name">7. Electrical</div>
+          <small>Plan power, lighting and system wiring.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-electrical" value="Electrical Engineering">
+        </label>
+        <label class="phase-card" for="phase-plumbing" title="Design plumbing and drainage systems.">
+          <div class="skill-name">8. Plumbing</div>
+          <small>Design water and waste systems.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-plumbing" value="Plumbing">
+        </label>
+        <label class="phase-card" for="phase-interiors" title="Finalize interior design and finishes.">
+          <div class="skill-name">9. Interior</div>
+          <small>Finalize interiors, finishes and decor.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-interiors" value="Interior Designing">
+        </label>
+        <label class="phase-card" for="phase-handover" title="Prepare final inspection, handover and support.">
+          <div class="skill-name">10. Handover</div>
+          <small>Complete final inspection and support.</small>
+          <input class="phase-checkbox" type="checkbox" id="phase-handover" value="Handover & Maintenance">
+        </label>
+      </div>
+      <div class="special-panel">
+        <div class="special-card">
+          <div class="skill-name">Complete Construction</div>
+          <p>Toggle all phases on or off with one click.</p>
+          <button type="button" id="selectAllBtn">Select All</button>
+        </div>
+        <div class="special-card">
+          <div class="skill-name">Repair Works</div>
+          <p>Select repair-focused phases quickly.</p>
+          <button type="button" id="repairWorksBtn">Repair Only</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="booking" tabindex="0" aria-label="Booking Form">
+    <h2>Booking Form</h2>
+    <p>Provide your contact and phase-specific details to request a construction booking.</p>
+    <form id="bookingForm" novalidate>
+      <div class="booking-grid">
+        <input type="text" name="fullName" id="fullName" placeholder="Full Name" required aria-required="true" />
+        <input type="email" name="email" id="email" placeholder="Email Address" required aria-required="true" />
+        <input type="tel" name="phone" id="phone" placeholder="Phone Number" required aria-required="true" />   
+        <input type="date" name="startDate" id="startDate" placeholder="Preferred Start Date" required aria-required="true" />
+        <input type="text" name="projectLocation" id="projectLocation" placeholder="Project Address or Site Location" required aria-required="true" />
+
+
+      <div class="phase-details" id="phaseDetailsContainer">
+        <div class="phase-detail" id="detail-phase-consultation">
+          <h3>Consultation Details</h3>
+          <label for="consultationDate">Preferred Meeting Date</label>
+          <input type="date" id="consultationDate" name="consultationDate" />
+          <label for="consultationNotes">Project Summary</label>
+          <textarea id="consultationNotes" name="consultationNotes" placeholder="Share your goals and any special requirements"></textarea>
+        </div>
+
+        <div class="phase-detail" id="detail-phase-soil-testing">
+          <h3>Soil Testing Details</h3>
+          <label for="soilType">Soil Type or Site Conditions</label>
+          <input type="text" id="soilType" name="soilType" placeholder="Sandy, clay, rocky, etc." />
+          <label for="accessCondition">Access Conditions</label>
+          <input type="text" id="accessCondition" name="accessCondition" placeholder="Easy vehicle access, slope, drainage" />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-planning">
+          <h3>Architectural Planning Details</h3>
+          <label for="buildingType">Building Type</label>
+          <select id="buildingType" name="buildingType">
+            <option value="">Select Type</option>
+            <option>Residential</option>
+            <option>Commercial</option>
+            <option>Industrial</option>
+            <option>Mixed-use</option>
+          </select>
+          <label for="designStyle">Preferred Design Style</label>
+          <input type="text" id="designStyle" name="designStyle" placeholder="Modern, minimalist, traditional, etc." />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-materials">
+          <h3>Materials Acquisition Details</h3>
+          <label for="materialPreferences">Material Preferences</label>
+          <input type="text" id="materialPreferences" name="materialPreferences" placeholder="Concrete, steel, wood, sustainable materials" />
+          <label for="supplierNotes">Supplier or Delivery Notes</label>
+          <textarea id="supplierNotes" name="supplierNotes" placeholder="Any supplier requests or timelines"></textarea>
+        </div>
+
+        <div class="phase-detail" id="detail-phase-site-prep">
+          <h3>Site Preparation Details</h3>
+          <label for="siteArea">Site Area (sq ft or meters)</label>
+          <input type="text" id="siteArea" name="siteArea" placeholder="Project area" />
+          <label for="sitePrepNotes">Preparation Notes</label>
+          <textarea id="sitePrepNotes" name="sitePrepNotes" placeholder="Existing structures, clearing needs, grading"></textarea>
+        </div>
+
+        <div class="phase-detail" id="detail-phase-civil">
+          <h3>Civil Engineering Details</h3>
+          <label for="floorsCount">Number of Floors</label>
+          <input type="number" id="floorsCount" name="floorsCount" min="1" placeholder="e.g. 1, 2, 3" />
+          <label for="structureNotes">Structural Notes</label>
+          <input type="text" id="structureNotes" name="structureNotes" placeholder="Frame type, foundation preference" />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-electrical">
+          <h3>Electrical Engineering Details</h3>
+          <label for="powerLoad">Estimated Power Load</label>
+          <input type="text" id="powerLoad" name="powerLoad" placeholder="kW or key systems" />
+          <label for="electricalSystems">Special Electrical Systems</label>
+          <input type="text" id="electricalSystems" name="electricalSystems" placeholder="Solar, backup, automation" />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-plumbing">
+          <h3>Plumbing Details</h3>
+          <label for="fixtureCount">Fixture Count</label>
+          <input type="text" id="fixtureCount" name="fixtureCount" placeholder="Baths, sinks, kitchens" />
+          <label for="waterSource">Water Source</label>
+          <input type="text" id="waterSource" name="waterSource" placeholder="Municipal, borewell, rainwater" />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-interiors">
+          <h3>Interior Designing Details</h3>
+          <label for="roomCount">Rooms to Design</label>
+          <input type="text" id="roomCount" name="roomCount" placeholder="Bedrooms, living rooms, kitchens" />
+          <label for="interiorStyle">Interior Style</label>
+          <input type="text" id="interiorStyle" name="interiorStyle" placeholder="Luxury, minimal, industrial" />
+        </div>
+
+        <div class="phase-detail" id="detail-phase-handover">
+          <h3>Handover & Maintenance Details</h3>
+          <label for="handoverDate">Preferred Handover Date</label>
+          <input type="date" id="handoverDate" name="handoverDate" />
+          <label for="maintenanceNotes">Maintenance Requirements</label>
+          <textarea id="maintenanceNotes" name="maintenanceNotes" placeholder="Warranty, service plans, documentation"></textarea>
+        </div>
+      </div>
+
+      <button type="submit" aria-label="Submit booking request">Submit Booking</button>
+      <p class="status-message" id="bookingStatus" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="about" tabindex="0" aria-label="About ConTech">
+    <div class="about-text">
+      <h2>About ConTech</h2>
+      <p>We deliver construction bookings with clear phase selection and tailored planning. Every booking is handled with structured planning, accurate phase information, and timely communication.</p>
+      <div class="stats" aria-label="Service highlights">
+        <div><strong> * 🏗️ End-to-end construction booking</strong></div>
+        <div><strong> * 🧾 Phase-specific requirement capture</strong></div>
+        <div><strong> * 🛠️ Expert engineering and planning</strong></div>
+        <div><strong> * 📆 Realistic timelines and handover</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" tabindex="0" aria-label="Contact Support">
+    <h2>Contact Support</h2>
+    <form id="contactForm" novalidate>
+      <input type="text" name="name" id="name" placeholder="Your Name" required aria-required="true" />
+      <input type="email" name="emailContact" id="emailContact" placeholder="Your Email" required aria-required="true" />
+      <textarea name="message" id="message" placeholder="Your Message" required aria-required="true" rows="5"></textarea>
+      <button type="submit" aria-label="Send support message">Send</button>
+      <p class="status-message" id="formStatus" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="cursor" id="cursor"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const splash = document.getElementById('splash');
+      const progressBar = document.getElementById('progress');
+      const percentage = document.getElementById('percentage');
+      const nameTyping = document.getElementById('nameTyping');
+      const name = ' CONTECH';
+      let progress = 0;
+      let nameIndex = 0;
+
+      const progressInterval = setInterval(() => {
+        progress++;
+        progressBar.style.width = progress + '%';
+        percentage.textContent = progress + '%';
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          revealName();
+        }
+      }, 40);
+
+      function revealName() {
+        const typingInterval = setInterval(() => {
+          nameIndex++;
+          nameTyping.textContent = name.substring(0, nameIndex);
+          if (nameIndex >= name.length) {
+            clearInterval(typingInterval);
+            fadeOutSplash();
+          }
+        }, 200);
+      }
+
+      function fadeOutSplash() {
+        splash.style.transition = 'opacity 2s ease';
+        splash.style.opacity = 0;
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 2000);
+      }
+    });
+
+    const navLinks = document.querySelectorAll('nav ul li a');
+    function onScroll() {
+      const scrollPos = window.scrollY + window.innerHeight / 2;
+      navLinks.forEach(link => {
+        const section = document.querySelector(link.getAttribute('href'));
+        if (section) {
+          if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
+            navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+          }
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll);
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', evt => {
+        evt.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    const hamburger = document.getElementById('hamburger');
+    const navUl = document.getElementById('nav-links');
+    hamburger.addEventListener('click', () => {
+      navUl.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', navUl.classList.contains('active'));
+    });
+    hamburger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navUl.classList.toggle('active');
+        hamburger.setAttribute('aria-expanded', navUl.classList.contains('active'));
+      }
+    });
+
+    const viewPhasesBtn = document.getElementById('viewPhasesBtn');
+    viewPhasesBtn.addEventListener('click', () => {
+      document.getElementById('phases').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const phaseCheckboxes = document.querySelectorAll('.phase-checkbox');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const repairWorksBtn = document.getElementById('repairWorksBtn');
+    const repairPhaseIds = [
+      'phase-soil-testing',
+      'phase-planning',
+      'phase-materials',
+      'phase-site-prep',
+      'phase-civil',
+      'phase-electrical',
+      'phase-plumbing',
+      'phase-interiors'
+    ];
+
+    selectAllBtn.addEventListener('click', () => {
+      const allSelected = Array.from(phaseCheckboxes).every(cb => cb.checked);
+      phaseCheckboxes.forEach(cb => cb.checked = !allSelected);
+      updatePhaseDetails();
+    });
+
+    repairWorksBtn.addEventListener('click', () => {
+      const allRepairSelected = repairPhaseIds.every(id => document.getElementById(id).checked);
+      repairPhaseIds.forEach(id => {
+        const checkbox = document.getElementById(id);
+        if (checkbox) checkbox.checked = !allRepairSelected;
+      });
+      updatePhaseDetails();
+    });
+    function updatePhaseDetails() {
+      phaseCheckboxes.forEach(checkbox => {
+        const detail = document.getElementById('detail-' + checkbox.id);
+        const card = checkbox.closest('.phase-card');
+        if (detail) {
+          detail.style.display = checkbox.checked ? 'block' : 'none';
+        }
+        if (card) {
+          card.classList.toggle('selected', checkbox.checked);
+        }
+      });
+    }
+    phaseCheckboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', updatePhaseDetails);
+    });
+    updatePhaseDetails();
+
+    const bookingForm = document.getElementById('bookingForm');
+    const bookingStatus = document.getElementById('bookingStatus');
+    bookingForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const selectedPhases = Array.from(phaseCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+      if (selectedPhases.length === 0) {
+        bookingStatus.style.color = '#ff5555';
+        bookingStatus.textContent = 'Please select at least one construction phase.';
+        return;
+      }
+      const name = bookingForm.fullName.value.trim();
+      const email = bookingForm.email.value.trim();
+      const phone = bookingForm.phone.value.trim();
+      const location = bookingForm.projectLocation.value.trim();
+      if (!name || !email || !phone || !location) {
+        bookingStatus.style.color = '#ff5555';
+        bookingStatus.textContent = 'Please complete all required contact fields.';
+        return;
+      }
+      bookingStatus.style.color = '#22d3ee';
+      bookingStatus.textContent = 'Submitting your booking request...';
+      setTimeout(() => {
+        bookingStatus.textContent = 'Booking request submitted! Our team will contact you soon.';
+        bookingForm.reset();
+        phaseCheckboxes.forEach(cb => cb.checked = false);
+        updatePhaseDetails();
+      }, 1500);
+    });
+
+    const contactForm = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+    contactForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = contactForm.name.value.trim();
+      const email = contactForm.emailContact.value.trim();
+      const message = contactForm.message.value.trim();
+      if (!name || !email || !message) {
+        formStatus.style.color = '#ff5555';
+        formStatus.textContent = 'Please fill all fields.';
+        return;
+      }
+      formStatus.style.color = '#22d3ee';
+      formStatus.textContent = 'Sending...';
+      setTimeout(() => {
+        formStatus.textContent = 'Message sent! Thank you.';
+        contactForm.reset();
+      }, 1500);
+    });
+
+    const cursor = document.getElementById('cursor');
+    window.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+  </script>
+</body>
+</html>

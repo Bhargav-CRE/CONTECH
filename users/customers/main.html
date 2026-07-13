@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CONSTECH CONSTRUCTION COMPANY</title>
+  <meta name="description" content="Frontend Developer Portfolio with dark cyberpunk theme and animations." />
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Share Tech Mono', monospace;
+      background: #0a0a0f;
+      color: #e5e7eb;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #00d9ff;
+      font-size: 3rem;
+      z-index: 9999;
+      user-select: none;
+    }
+    .glitch {
+      position: relative;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      animation: glitch 1.5s infinite;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      right: 0;
+      opacity: 0.8;
+    }
+    .glitch::before {
+      animation: glitchTop 1.5s infinite;
+      color: #9333ea;
+      z-index: -1;
+      top: -2px;
+      left: 2px;
+    }
+    .glitch::after {
+      animation: glitchBottom 1.5s infinite;
+      color: #00d9ff;
+      z-index: -1;
+      top: 2px;
+      left: -2px;
+    }
+    @keyframes glitch {
+      0% { text-shadow: 2px 0 #9333ea, -2px 0 #00d9ff; }
+      50% { text-shadow: -2px 0 #9333ea, 2px 0 #00d9ff; }
+      100% { text-shadow: 2px 0 #9333ea, -2px 0 #00d9ff; }
+    }
+    @keyframes glitchTop {
+      0% { clip-path: inset(0 0 45% 0); transform: translate(0 0); }
+      50% { clip-path: inset(0 0 45% 0); transform: translate(-3px -3px); }
+      100% { clip-path: inset(0 0 45% 0); transform: translate(0 0); }
+    }
+    @keyframes glitchBottom {
+      0% { clip-path: inset(55% 0 0 0); transform: translate(0 0); }
+      50% { clip-path: inset(55% 0 0 0); transform: translate(3px 3px); }
+      100% { clip-path: inset(55% 0 0 0); transform: translate(0 0); }
+    }
+
+    .loading-bar {
+      margin-top: 20px;
+      width: 60vw;
+      max-width: 400px;
+      height: 8px;
+      background: #222;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 0 10px #00d9ff;
+    }
+    .progress {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #00d9ff, #9333ea);
+      transition: width 0.1s linear;
+    }
+    .percentage {
+      margin-top: 10px;
+      font-size: 1.5rem;
+      color: #9333ea;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+    .name-typing {
+      margin-top: 20px;
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      color: #9333ea;
+      white-space: nowrap;
+      border-right: 3px solid #00d9ff;
+      animation: typing 3s steps(12) forwards, blink 0.7s step-end infinite;
+      overflow: hidden;
+      max-width: 0;
+    }
+    .name-typing.visible {
+      max-width: 12ch;
+    }
+
+    @keyframes typing {
+      to { max-width: 12ch; }
+    }
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,15,0.6);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      z-index: 1000;
+      border-bottom: 1px solid #22d3ee;
+      font-weight: 600;
+    }
+    nav .logo {
+      color: #00d9ff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    nav ul li {
+      position: relative;
+    }
+    nav ul li a {
+      color: #e5e7eb;
+      text-decoration: none;
+      padding-bottom: 3px;
+      transition: color 0.3s ease;
+    }
+    nav ul li a.active,
+    nav ul li a:hover {
+      color: #00d9ff;
+    }
+    nav ul li a.active::after,
+    nav ul li a:hover::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: #00d9ff;
+      border-radius: 2px;
+      animation: underline 0.4s forwards;
+    }
+    @keyframes underline {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 5px;
+    }
+    .hamburger div {
+      width: 25px;
+      height: 3px;
+      background: #00d9ff;
+      border-radius: 3px;
+      transition: transform 0.3s ease;
+    }
+
+    /* Responsive Navbar */
+    @media (max-width: 768px) {
+      nav ul {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        width: 200px;
+        background: rgba(10,10,15,0.95);
+        height: calc(100% - 70px);
+        flex-direction: column;
+        gap: 1rem;
+        padding: 2rem 1rem;
+        transition: right 0.3s ease;
+      }
+      nav ul.active {
+        right: 0;
+      }
+      .hamburger {
+        display: flex;
+      }
+    }
+
+    /* Smooth scroll offset for sticky navbar */
+    section {
+      padding: 100px 20px 60px;
+      min-height: 90vh;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Background animated particles & hex grid */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      background: url('https://www.transparenttextures.com/patterns/cubes.png') repeat;
+      background-size: 120px 120px;
+      opacity: 0.1;
+      z-index: 0;
+    }
+    /* Hero Section */
+    #hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #22d3ee, #9333ea);
+      background-size: 300% 300%;
+      animation: gradientBG 12s ease infinite;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      user-select: none;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    #hero h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.15em;
+    }
+    #hero .typewriter {
+      overflow: hidden;
+      border-right: .15em solid #fff;
+      white-space: nowrap;
+      animation: typing 4s steps(16), blink .75s step-end infinite;
+      max-width: 100%;
+    }
+    #hero h2 {
+      font-weight: 400;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      color: black;
+    }
+    #hero p {
+      font-style: italic;
+      font-size: 1.15rem;
+      background: linear-gradient(45deg, #00d9ff, #9333ea);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: white;
+      animation: shine 3s linear infinite;
+    }
+    @keyframes typing {
+      from { max-width: 0; }
+      to { max-width: 16ch; }
+    }
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+    @keyframes shine {
+      from { background-position: 0%; }
+      to { background-position: 100%; }
+    }
+    /* CTA button with ripple */
+    .cta {
+      margin-top: 2rem;
+      padding: 1rem 3rem;
+      font-size: 1.4rem;
+      border-radius: 30px;
+      border: none;
+      color: white;
+      background: #00d9ff;
+      box-shadow: 0 0 15px #00d9ff;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+    .cta:hover {
+      background: #9333ea;
+      box-shadow: 0 0 25px #9333ea;
+    }
+    .cta:focus {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    .cta::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      background: rgba(255,255,255,0.2);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.3s ease;
+      z-index: 0;
+    }
+    .cta:hover::after {
+      transform: translate(-50%, -50%) scale(2);
+      opacity: 0;
+    }
+
+    /* Floating objects */
+    .floating {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: drop-shadow(0 0 15px #00d9ff);
+      animation: floatUpDown 4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .floating.one {
+      width: 120px; height: 120px;
+      background: #22d3ee;
+      top: 20%;
+      left: 15%;
+      animation-delay: 0s;
+    }
+    .floating.two {
+      width: 90px; height: 90px;
+      background: #9333ea;
+      top: 50%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+    @keyframes floatUpDown {
+      from { transform: translateY(0); }
+      to { transform: translateY(20px); }
+    }
+
+    /* About Section */
+    #about {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3rem;
+      align-items: center;
+      color: white;
+    }
+    #about img {
+      width: 250px;
+      height: 250px;
+      border-radius: 12px;
+      border: 4px solid #22d3ee;
+      box-shadow: 0 0 25px #22d3ee;
+      object-fit: cover;
+      animation: borderGlow 4s ease-in-out infinite alternate;
+    }
+    @keyframes borderGlow {
+      from { border-color: #22d3ee; }
+      to { border-color: #9333ea; }
+    }
+    #about .about-text {
+      max-width: 600px;
+      font-size: 1.1rem;
+    }
+    #about .stats {
+      margin-top: 1rem;
+      display: flex;
+      gap: 4rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      justify-content: center;
+    }
+
+    /* Skills Section */
+    #skills {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    #skills h2 {
+      margin-bottom: 1rem;
+      color: #00d9ff;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 1200px) {
+      .skills-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .skills-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+    }
+    .skill-card {
+      background: #16161a;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00d9ffaa;
+      padding: 1rem;
+      cursor: pointer;
+      color: #00d9ff;
+      font-weight: 600;
+      position: relative;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+    .skill-card:hover {
+      transform: rotateY(15deg);
+      box-shadow: 0 0 25px #9333ea;
+    }
+    .skill-name {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+    .skill-bar {
+      position: relative;
+      background: #222;
+      height: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .skill-level {
+      background: linear-gradient(90deg, #22d3ee, #9333ea);
+      height: 100%;
+      width: 0;
+      border-radius: 12px;
+      animation: fillBar 2s forwards;
+    }
+    @keyframes fillBar {
+      to { width: var(--level); }
+    }
+
+    /* Projects Section */
+    #projects {
+      max-width: 1000px;
+      margin: 0 auto;
+      color: #e5e7eb;
+      text-align: center;
+    }
+    #projects h2 {
+      color: #00d9ff;
+      margin-bottom: 1rem;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 1.5rem;
+    }
+    
+    .project-card {
+      background: #111;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00d9ffbb;
+      transition: transform 0.3s ease;
+      cursor: pointer;
+      outline: none;
+    }
+    .project-card:hover,
+    .project-card:focus {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #9333ea;
+    }
+    .project-thumbnail {
+      background: #222;
+      height: 150px;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      background-size: cover;
+      background-position: center;
+    }
+    .tech-tags {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .tech-tag {
+      background: #00d9ffcc;
+      color: #111;
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .links {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .links a {
+      color: #00d9ff;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px dotted #00d9ff;
+    }
+    .links a:hover {
+      color: #9333ea;
+      border-bottom: 1px solid #9333ea;
+    }
+
+
+    /* Achievements Section */
+    #achievements {
+      max-width: 900px;
+      margin: 0 auto;
+      color: white;
+    }
+    .timeline {
+      list-style: none;
+      padding: 0;
+      margin-top: 2rem;
+      position: relative;
+    }
+    .timeline-item {
+      margin-bottom: 2rem;
+      padding-left: 1rem;
+      border-left: 3px solid #00d9ff;
+      position: relative;
+    }
+    .timeline-date {
+      position: absolute;
+      left: -85px;
+      color: #00d9ff;
+      font-weight: 700;
+    }
+    .timeline-item h3 {
+      margin: 0 0 0.5rem;
+    }
+
+    /* Testimonials */
+    #career {
+      max-width: 900px;
+      margin: 0 auto;
+      color: white;
+      text-align: center;
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .testimonial-card {
+      background: #111;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00d9ffbb;
+      text-align: left;
+    }
+    .testimonial-quote {
+      font-style: italic;
+      color: #e0e0e0;
+      margin-bottom: 0.75rem;
+    }
+    .testimonial-author {
+      font-weight: 700;
+      color: #00d9ff;
+    }
+
+    /* Contact */
+    #contact {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      padding-bottom: 3rem;
+    }
+    #contact h2 {
+      color: #00d9ff;
+      margin-bottom: 1rem;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    form input, form textarea {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      background: #111;
+      color: #e5e7eb;
+      resize: vertical;
+    }
+    form input:focus, form textarea:focus {
+      outline: 2px solid #00d9ff;
+    }
+    button[type="submit"] {
+      background: #00d9ff;
+      color: #0a0a0f;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      padding: 1rem;
+      box-shadow: 0 0 15px #00d9ff;
+      transition: background 0.3s ease;
+    }
+    button[type="submit"]:hover {
+      background: #9333ea;
+      box-shadow: 0 0 25px #9333ea;
+      color: white;
+    }
+    .status-message {
+      margin-top: 0.5rem;
+      min-height: 24px;
+      color: #9333ea;
+      font-weight: 700;
+    }
+
+    /* Social Icons */
+    .social-links {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 1.8rem;
+      color: #00d9ff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .social-links a {
+      color: #00d9ff;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .social-links a:hover {
+      color: #9333ea;
+    }
+
+    /* Custom Cursor */
+    body, button, input, textarea, a {
+      cursor: none;
+    }
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #00d9ffaa;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: background 0.2s ease, transform 0.1s ease;
+      z-index: 10000;
+    }
+    .cursor.trail {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #9333ea;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 5px #9333ea);
+      animation: trailFade 1s linear forwards;
+      opacity: 0.5;
+      z-index: 9999;
+    }
+    @keyframes trailFade {
+      from {opacity: 0.5;}
+      to {opacity: 0;}
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" role="alert" aria-live="assertive">
+    <div class="glitch" data-text="&lt;/TECH/&gt;">&lt;/TECH/&gt;</div>
+    <div class="loading-bar" aria-label="Loading progress bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="percentage" id="percentage">0%</div>
+    <div class="name-typing" id="nameTyping"> CONTECH </div>
+  </div>
+
+  <nav role="navigation" aria-label="Primary Navigation">
+    <div class="logo" tabindex="0"> CONTECH </div>
+    <ul id="nav-links">
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#phases">Phases</a></li>
+      <li><a href="#projects">Construction</a></li>
+      <li><a href="#achievements">Materials</a></li>
+      <li><a href="#career">Testimonials</a></li>
+      <li><a href="#about">About</a></li>
+
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Toggle navigation menu" tabindex="0" role="button" aria-expanded="false" aria-controls="nav-links">
+     
+    </div>
+  </nav>
+
+  <section id="hero" tabindex="0" aria-label="Introduction">
+    <h1 class="typewriter">CONTECH</h1> 
+    <h2>CONTECH CONSTRUCTION COMPANY</h2>
+    <p>We specialize in residential and commercial construction | delivering high-quality projects on time and within budget.</p>
+    <button class="cta" id="viewWorkBtn" aria-label="View my work projects">View My Work</button>
+    <div class="floating one" aria-hidden="true"></div>
+    <div class="floating two" aria-hidden="true"></div>
+  </section>
+
+
+  <section id="phases" tabindex="0" aria-label="Online Construction Process">
+    <h2>Online Construction Phases</h2><br><br>
+    <p>Our construction phases are designed to ensure efficiency, quality, and client satisfaction. From initial consultation to final handover, we follow a structured approach that covers every aspect of the project.</p><br><br>
+    <div class="skills-grid" aria-live="polite">
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">1. Consultation</div>
+        <p>Client meeting to gather requirements, budget, and timeline.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">2. Soil Testing</div>
+        <p>Conduct soil analysis to determine bearing capacity and foundation requirements.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">3. Architectural Planning & budget analysis.</div>
+        <p>Create designs, obtain permits, and finalize project specifications.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">4. materials Acquisition</div>
+        <p>Procure and manage the supply of construction materials.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">5. Site Preparation</div>
+        <p>Survey site, clear land, set up access and utilities.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">6. Civil Engineering </div>
+        <p> Designing and execution of residential and commercial buildings.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name ">7. Electrical Engineering</div>
+        <p>Design and installation of electrical systems and wiring.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">8. Plumbing</div>
+        <p>Design and installation of plumbing systems and fixtures.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">9. Interior designing</div>
+        <p>Design and decoration of interior spaces.</p>
+      </article>
+      <article class="skill-card" tabindex="0">
+        <div class="skill-name">10. Handover & Maintenance</div>
+        <p>Final inspection, client walkthrough, documentation, and support.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects" tabindex="0" aria-label="Projects Portfolio">
+    <h2>Construction </h2>
+    <div class="projects-grid">
+      <article class="project-card" tabindex="0" aria-label="Personal Portfolio Site project">
+        <a href="b.html" class="project-thumbnail-link"><div class="project-thumbnail" style="background-image:url('assets/const.png');"></div></a>
+        <p> My project which used for constructing their buildings.</p>
+        <div class="tech-tags"><span class="tech-tag">React</span> <span class="tech-tag">CSS</span> </div>
+        <div class="links">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="achievements" tabindex="0" aria-label="Achievements and Merits">
+    <h2>Materials</h2>
+     <div class="projects-grid">
+      <article class="project-card" tabindex="0" aria-label="Personal Portfolio Site project">
+        <a href="m.html" class="project-thumbnail-link"><div class="project-thumbnail" style="background-image:url('assets/mats.png');"></div></a>
+        <p> My project which used for constructing their buildings.</p>
+        <div class="tech-tags"><span class="tech-tag">React</span> <span class="tech-tag">CSS</span> </div>
+        <div class="links">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="career" tabindex="0" aria-label="Testimonials">
+    <h2>Testimonials</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card" tabindex="0">
+        <p class="testimonial-quote">"Bhargav delivered our website ahead of schedule and exceeded expectations."</p>
+        <p class="testimonial-author">— John Doe, CEO of BuildTech</p>
+      </div>
+      <div class="testimonial-card" tabindex="0">
+        <p class="testimonial-quote">"Highly professional and great communication throughout the project."</p>
+        <p class="testimonial-author">— Priya Sharma, Project Manager</p>
+      </div>
+      <div class="testimonial-card" tabindex="0">
+        <p class="testimonial-quote">"Innovative solutions and attention to detail. Strongly recommended."</p>
+        <p class="testimonial-author">— Raj Kumar, Contractor</p>
+      </div>
+    </div>
+  </section>
+  
+  <section id="about" tabindex="0" aria-label="About Me">
+    <div class="about-text">
+        <h2 style="text-align: center;">About Us</h2>
+<p> we believe every great structure begins with a strong vision and an even stronger foundation. We are a trusted construction and engineering company dedicated to delivering high-quality residential, commercial, and industrial projects with precision, innovation, and excellence.
+From architectural planning and structural engineering to interior design and project execution, our experienced team provides complete end-to-end construction solutions tailored to your unique requirements. Every project is built using premium materials, modern construction techniques, and strict quality standards to ensure durability, safety, and long-term value.
+Our commitment goes beyond constructing buildings—we build lasting relationships through transparency, timely project delivery, and exceptional customer service. 
+<br>
+<br>
+<br>
+<br>
+
+<div class="stats" aria-label="Project and technology statistics">
+<div><strong> * 🏗️ Experienced Civil Engineers & Architects</strong></div>
+<div><strong> * 🏡 Complete Turnkey Construction Solutions</strong></div>
+<div><strong> * 📐 Customized Architectural & Interior Designs</strong></div>
+<div><strong> * 🧱 Premium Quality Materials from Trusted Brands</strong></div>
+<div><strong> * ⏱️ On-Time Project Delivery</strong></div>
+<div><strong> * 💰 Transparent Pricing with No Hidden Charges</strong></div>
+<div><strong> * 🛡️ Quality Assurance & Safety Standards</strong></div>
+<div><strong> * 🤝 Dedicated Customer Support Throughout the Project</strong></div>
+
+</p>
+      
+      </div>
+    </div>
+  </section>
+  <section id="contact" tabindex="0" aria-label="Contact Me">
+    <h2>Contact Me</h2>
+    <form id="contactForm" novalidate>
+      <input type="text" name="name" id="name" placeholder="Your Name" required aria-required="true" />
+      <input type="email" name="email" id="email" placeholder="Your Email" required aria-required="true" />
+      <textarea name="message" id="message" placeholder="Your Message" required aria-required="true" rows="5"></textarea>
+      <button type="submit" aria-label="Send message">Send</button>
+      <p class="status-message" id="formStatus" aria-live="polite"></p>
+    </form>
+   
+  </section>
+
+  <div class="cursor" id="cursor"></div>
+
+  <script>
+    // Splash Screen Animation
+    document.addEventListener('DOMContentLoaded', () => {
+      const splash = document.getElementById('splash');
+      const progressBar = document.getElementById('progress');
+      const percentage = document.getElementById('percentage');
+      const nameTyping = document.getElementById('nameTyping');
+      const name = ' CONTECH';
+      let progress = 0;
+      let nameIndex = 0;
+
+      // Animate loading progress bar and percentage
+      const progressInterval = setInterval(() => {
+        progress++;
+        progressBar.style.width = progress + '%';
+        percentage.textContent = progress + '%';
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          revealName();
+        }
+      }, 40);
+
+      // Typing effect for name
+      function revealName() {
+        const typingInterval = setInterval(() => {
+          nameIndex++;
+          nameTyping.textContent = name.substring(0, nameIndex);
+          if (nameIndex >= name.length) {
+            clearInterval(typingInterval);
+            fadeOutSplash();
+          }
+        }, 200);
+      }
+
+      // Fade out splash
+      function fadeOutSplash() {
+        splash.style.transition = 'opacity 2s ease';
+        splash.style.opacity = 0;
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 2000);
+      }
+    });
+
+    // Navbar scroll highlight and smooth scroll
+    const navLinks = document.querySelectorAll('nav ul li a');
+    function onScroll() {
+      const scrollPos = window.scrollY + window.innerHeight / 2;
+      navLinks.forEach(link => {
+        const section = document.querySelector(link.getAttribute('href'));
+        if(section){
+          if(scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight){
+            navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+          }
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll);
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', evt => {
+        evt.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if(target){
+          target.scrollIntoView({behavior: 'smooth'});
+        }
+      });
+    });
+
+    // Hamburger menu toggle
+    const hamburger = document.getElementById('hamburger');
+    const navUl = document.getElementById('nav-links');
+    hamburger.addEventListener('click', () => {
+      navUl.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', navUl.classList.contains('active'));
+    });
+
+    hamburger.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === " ") {
+        e.preventDefault();
+        navUl.classList.toggle('active');
+        hamburger.setAttribute('aria-expanded', navUl.classList.contains('active'));
+      }
+    });
+
+    // "View My Work" button scroll
+    const viewWorkBtn = document.getElementById('viewWorkBtn');
+    viewWorkBtn.addEventListener('click', () => {
+      document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Contact form validation and success message
+    const form = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      if(!name || !email || !message){
+        formStatus.textContent = 'Please fill all fields.';
+        formStatus.style.color = '#ff5555';
+        return;
+      }
+      // Simulate sending
+      formStatus.style.color = '#22d3ee';
+      formStatus.textContent = 'Sending...';
+      setTimeout(() => {
+        formStatus.textContent = 'Message sent! Thank you.';
+        form.reset();
+      }, 1500);
+    });
+
+    // Custom Cursor
+    const cursor = document.getElementById('cursor');
+    window.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    // Ensure construction thumbnail uses assets/const.png and is wrapped by a link to b.html
+    (function(){
+      const thumb = document.querySelector('#projects .project-thumbnail');
+      if(thumb){
+        thumb.style.backgroundImage = "url('assets/const.png')";
+        thumb.style.backgroundSize = 'cover';
+        thumb.style.backgroundPosition = 'center';
+        // wrap in anchor if not already wrapped
+        if(!thumb.closest('a')){
+          const wrapper = document.createElement('a');
+          wrapper.href = 'b.html';
+          wrapper.className = 'project-thumbnail-link';
+          thumb.parentNode.insertBefore(wrapper, thumb);
+          wrapper.appendChild(thumb);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
